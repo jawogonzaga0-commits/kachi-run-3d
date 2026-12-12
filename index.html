@@ -136,7 +136,33 @@
         </div>
 
         <div id="start-best-row" class="best-banner hidden">
-          High Score: <strong id="start-best-value">0</strong>
+          Personal Best: <strong id="start-best-value">0</strong>
+        </div>
+
+        <!-- Runner Name + Global Leaderboard Preview -->
+        <div id="start-lb-section" class="lb-section">
+          <div class="player-name-row">
+            <label for="start-player-name" class="player-name-label">RUNNER</label>
+            <input
+              id="start-player-name"
+              class="name-input"
+              type="text"
+              maxlength="20"
+              placeholder="Enter name for leaderboard..."
+              autocomplete="nickname"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="lb-preview-box">
+            <div class="lb-preview-head">
+              <span class="lb-preview-title">GLOBAL TOP 3</span>
+              <button id="btn-open-lb-start" type="button" class="lb-link-btn">Full Board</button>
+            </div>
+            <div id="start-lb-list" class="lb-mini-list">
+              <div class="lb-empty">Loading scores...</div>
+            </div>
+          </div>
         </div>
 
         <button id="btn-start" class="primary-btn">
@@ -184,11 +210,79 @@
           </div>
         </div>
 
+        <!-- Game Over Supabase Score Submission & Top 5 -->
+        <div id="gameover-lb-panel" class="lb-section gameover-lb-section">
+          <form id="gameover-submit-form" class="submit-score-form hidden">
+            <input
+              id="gameover-player-name"
+              class="name-input"
+              type="text"
+              maxlength="20"
+              placeholder="Your name to save score..."
+              autocomplete="nickname"
+              spellcheck="false"
+            />
+            <button id="btn-submit-score" type="submit" class="save-score-btn">SAVE</button>
+          </form>
+
+          <div id="gameover-lb-status" class="lb-status hidden"></div>
+
+          <div class="lb-preview-box">
+            <div class="lb-preview-head">
+              <span class="lb-preview-title">GLOBAL LEADERBOARD</span>
+              <button id="btn-open-lb-gameover" type="button" class="lb-link-btn">Top 10 &amp; History</button>
+            </div>
+            <div id="gameover-lb-list" class="lb-mini-list">
+              <div class="lb-empty">Loading scores...</div>
+            </div>
+          </div>
+        </div>
+
         <div class="btn-row">
           <button id="btn-restart" class="primary-btn">PLAY AGAIN</button>
           <button id="btn-switch-gameover" class="secondary-btn">TRY 3D VIEW</button>
         </div>
         <p class="hint-text">Press <kbd>Space</kbd> or <kbd>R</kbd> to run again</p>
+      </div>
+    </div>
+
+    <!-- Full Global Leaderboard & Personal History Modal -->
+    <div id="leaderboard-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lb-modal-title">
+      <div class="card lb-modal-card">
+        <div class="lb-modal-header">
+          <div>
+            <div class="eyebrow lb-modal-eyebrow">SUPABASE LIVE RANKINGS</div>
+            <h2 id="lb-modal-title" class="lb-modal-title">Leaderboard</h2>
+          </div>
+          <button id="btn-close-lb" type="button" class="lb-close-btn" aria-label="Close Leaderboard">&times;</button>
+        </div>
+
+        <div class="mode-switcher lb-mode-switcher" role="tablist" aria-label="Leaderboard Mode">
+          <button id="lb-mode-2d" type="button" class="mode-tab active" role="tab" aria-selected="true">
+            2.5D Side View
+          </button>
+          <button id="lb-mode-3d" type="button" class="mode-tab" role="tab" aria-selected="false">
+            3D Sphere View
+          </button>
+        </div>
+
+        <div class="lb-scope-tabs" role="tablist" aria-label="Leaderboard Scope">
+          <button id="lb-scope-global" type="button" class="scope-tab active" role="tab" aria-selected="true">
+            Top 10 Global
+          </button>
+          <button id="lb-scope-mine" type="button" class="scope-tab" role="tab" aria-selected="false">
+            My Recent Runs
+          </button>
+        </div>
+
+        <div id="lb-modal-list" class="lb-full-list">
+          <div class="lb-empty">Loading scores...</div>
+        </div>
+
+        <div class="btn-row lb-modal-actions">
+          <button id="btn-refresh-lb" type="button" class="secondary-btn">REFRESH</button>
+          <button id="btn-back-lb" type="button" class="primary-btn">BACK</button>
+        </div>
       </div>
     </div>
 
