@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Kachi Run — 2.5D &amp; 3D Endless Runner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <!-- Floating point popup layer -->
+    <div id="popup-layer" aria-hidden="true"></div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="stat-pill score-pill">
+          <span class="stat-label">SCORE</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill points-pill">
+          <span class="coin-dot" aria-hidden="true"></span>
+          <span id="hud-points" class="stat-value">0</span>
+          <span id="hud-combo" class="combo-badge hidden">x2</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="stat-pill best-pill">
+          <span class="stat-label">BEST</span>
+          <span id="hud-best" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill speed-pill">
+          <span class="stat-label">DIST</span>
+          <span id="hud-distance" class="stat-value">0m</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-hud-mode" class="mode-chip" title="Switch Camera View (V)" aria-label="Switch Camera View">
+          2.5D SIDE
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="overlay">
+      <div class="card loading-card">
+        <div class="spinner"></div>
+        <h2>Loading Kachi...</h2>
+        <p id="loading-status">Preparing 3D alpine world &amp; character animations</p>
+      </div>
+    </div>
+
+    <!-- Start / Title Overlay -->
+    <div id="start-overlay" class="overlay hidden">
+      <div class="card title-card">
+        <div id="start-eyebrow" class="eyebrow">2D SIDE VIEW • 3D ALPINE WORLD</div>
+        <h1 class="game-title">KACHI RUN</h1>
+        <p id="start-subtitle" class="subtitle">
+          Sprint side-scrolling across a rich 3D alpine diorama! Double-jump onto wooden sky bridges, dive under beams, and stack combo points.
+        </p>
+
+        <!-- View Mode Segmented Toggle -->
+        <div class="mode-switcher" role="tablist" aria-label="Camera View Mode">
+          <button id="mode-btn-2d" class="mode-tab active" role="tab" aria-selected="true">
+            2.5D Side View
+          </button>
+          <button id="mode-btn-3d" class="mode-tab" role="tab" aria-selected="false">
+            3D Sphere View
+          </button>
+        </div>
+
+        <!-- 2.5D Controls -->
+        <div id="controls-2d" class="controls-grid">
+          <div class="control-item">
+            <span class="key-badge">Space / ↑</span>
+            <span>Jump &amp; Double Jump</span>
+          </div>
+          <div class="control-item">
+            <span class="key-badge">↓ / S</span>
+            <span>Dive Roll / Drop</span>
+          </div>
+          <div class="control-item">
+            <span class="key-badge">Click / Tap</span>
+            <span>Quick Jump</span>
+          </div>
+          <div class="control-item">
+            <span class="key-badge">V</span>
+            <span>Switch 2.5D / 3D</span>
+          </div>
+        </div>
+
+        <!-- 3D Controls -->
+        <div id="controls-3d" class="controls-grid hidden">
+          <div class="control-item">
+            <span class="key-badge">← →</span>
+            <span>Switch Lanes</span>
+          </div>
+          <div class="control-item">
+            <span class="key-badge">↑ / Space</span>
+            <span>Jump</span>
+          </div>
+          <div class="control-item">
+            <span class="key-badge">↓ / S</span>
+            <span>Dive Roll</span>
+          </div>
+          <div class="control-item">
+            <span class="key-badge">V</span>
+            <span>Switch 2.5D / 3D</span>
+          </div>
+        </div>
+
+        <div id="start-best-row" class="best-banner hidden">
+          High Score: <strong id="start-best-value">0</strong>
+        </div>
+
+        <button id="btn-start" class="primary-btn">
+          <span>START RUN</span>
+        </button>
+        <p class="hint-text">Press <kbd>Space</kbd> or <kbd>Enter</kbd> to start</p>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="card modal-card">
+        <div class="eyebrow">PAUSED</div>
+        <h2>Take a Breather</h2>
+        <div class="btn-row">
+          <button id="btn-resume" class="primary-btn">RESUME</button>
+          <button id="btn-restart-pause" class="secondary-btn">RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="card modal-card gameover-card">
+        <div id="new-best-tag" class="new-best-tag hidden">★ NEW HIGH SCORE! ★</div>
+        <div id="gameover-eyebrow" class="eyebrow">RUN COMPLETE • 2.5D SIDE VIEW</div>
+        <h2 class="gameover-title">Wipeout!</h2>
+
+        <div class="summary-grid">
+          <div class="summary-box highlight">
+            <span class="summary-label">FINAL SCORE</span>
+            <span id="final-score" class="summary-value">0</span>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label">POINTS</span>
+            <span id="final-points" class="summary-value">0</span>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label">DISTANCE</span>
+            <span id="final-distance" class="summary-value">0m</span>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label">BEST</span>
+            <span id="final-best" class="summary-value">0</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-restart" class="primary-btn">PLAY AGAIN</button>
+          <button id="btn-switch-gameover" class="secondary-btn">TRY 3D VIEW</button>
+        </div>
+        <p class="hint-text">Press <kbd>Space</kbd> or <kbd>R</kbd> to run again</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
