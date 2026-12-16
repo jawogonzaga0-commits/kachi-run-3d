@@ -6,6 +6,7 @@ import {
   createPineTree,
   placeOnSphere
 } from './world.js';
+import { createPCPart, PC_PARTS } from './pcworth.js';
 
 // Spawn angle ahead of crest (worldZ ~ -14.5, emerging cleanly out of the horizon fog)
 // Recall alpha = theta + sphere.rotation.x. Crest is 3*PI/2 (~4.712); runner is ~4.820.
@@ -190,41 +191,6 @@ function createCoinMesh() {
 }
 
 /**
- * Spinning Bonus Star Gem (+50 pts)
- */
-function createStarGemMesh() {
-  const group = new THREE.Group();
-  const gemMat = new THREE.MeshStandardMaterial({
-    color: 0x2dd4bf,
-    emissive: 0x0d9488,
-    emissiveIntensity: 0.55,
-    metalness: 0.35,
-    roughness: 0.15,
-    flatShading: true
-  });
-  const ringMat = new THREE.MeshStandardMaterial({
-    color: 0xfef08a,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.5,
-    roughness: 0.25
-  });
-
-  const spinner = new THREE.Group();
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), gemMat);
-  gem.scale.set(0.95, 1.3, 0.95);
-  gem.castShadow = true;
-  spinner.add(gem);
-
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 6, 16), ringMat);
-  halo.rotation.x = Math.PI / 3;
-  spinner.add(halo);
-
-  group.add(spinner);
-  group.userData.spinner = spinner;
-  return group;
-}
-
-/**
  * Pooled Obstacle & Collectible Points Manager on the rolling world sphere.
  */
 export function createObstacleManager(rollingGroundSphere) {
@@ -285,12 +251,17 @@ export function createObstacleManager(rollingGroundSphere) {
     heightOffset: 0.55,
     radius: 0.58
   });
-  initPool('gem', 10, () => createStarGemMesh(), {
+  initPool('gem', 12, (i) => createPCPart(PC_PARTS[i % PC_PARTS.length]), {
     value: 50,
     isBonus: true,
     heightOffset: 0.72,
     radius: 0.64
   });
+  pools.gem.forEach((item, i) => {
+    item.part = PC_PARTS[i % PC_PARTS.length];
+    item.mesh.scale.setScalar(0.8);
+  });
+  let nextPart = 0;
 
   function spawnObstacle(type, lane, thetaOffset = 0) {
     const pool = pools[type];
@@ -310,7 +281,13 @@ export function createObstacleManager(rollingGroundSphere) {
   function spawnCollectible(type, lane, heightOffset = 0.55, thetaOffset = 0) {
     const pool = pools[type];
     if (!pool || pool.length === 0) return null;
-    const item = pool.pop();
+    let index = pool.length - 1;
+    if (type === 'gem') {
+      // Cycle through the PC parts so every run shows all of them
+      const wanted = PC_PARTS[nextPart++ % PC_PARTS.length];
+      index = Math.max(0, pool.findIndex((p) => p.part === wanted));
+    }
+    const [item] = pool.splice(index, 1);
     item.lane = lane;
     item.heightOffset = heightOffset;
     item.collected = false;
@@ -421,7 +398,12 @@ export function createObstacleManager(rollingGroundSphere) {
       const c = activeCollectibles[i];
       const spinner = c.mesh.userData.spinner;
       if (spinner) {
-        spinner.rotation.y += (c.isBonus ? 3.2 : 2.6) * dt;
+        if (c.isBonus) {
+          // PC parts sway rather than spin so they stay recognisable
+          spinner.rotation.y = Math.sin(elapsed * 2.6 + c.phase) * 0.6;
+        } else {
+          spinner.rotation.y += 2.6 * dt;
+        }
         spinner.position.y = Math.sin(elapsed * 4.5 + c.phase) * 0.08;
       }
 

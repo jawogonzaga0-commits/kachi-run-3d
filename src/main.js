@@ -193,11 +193,11 @@ function updateModeUI() {
   controls3d.classList.toggle('hidden', is2D);
 
   startEyebrow.textContent = is2D
-    ? '2D SIDE VIEW • 3D ALPINE WORLD'
+    ? '2D SIDE VIEW • PC WORTH CITY'
     : '3D CURVED WORLD • ENDLESS RUNNER';
   startSubtitle.textContent = is2D
-    ? 'Sprint side-scrolling across a rich 3D alpine diorama! Double-jump onto wooden sky bridges, dive under beams, and stack combo points.'
-    : 'Dodge pines, leap over hurdles, dive under gates, and stack golden point combos across the rolling 3D mountain!';
+    ? 'Sprint past the PC Worth store! Double-jump onto sky bridges, dive under beams, and grab GPUs, CPUs, RAM and motherboards for bonus points.'
+    : 'Dodge pines, leap over hurdles, dive under gates, and grab GPUs, CPUs, RAM and motherboards across the rolling 3D mountain!';
 
   btnHudMode.textContent = is2D ? '2.5D SIDE' : '3D SPHERE';
   gameoverEyebrow.textContent = is2D
@@ -525,7 +525,7 @@ function handleCollectible(item, pos) {
 
   if (item.isBonus) {
     sound.playBonusGem();
-    spawnFloatingPopup(pos, `+${gained} ★`, true);
+    spawnFloatingPopup(pos, item.part ? `+${gained} ${item.part}` : `+${gained} ★`, true);
   } else {
     sound.playCoin(comboCount);
     spawnFloatingPopup(pos, `+${gained}`, false);

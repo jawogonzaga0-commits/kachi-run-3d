@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createPineTree } from './world.js';
+import { createPCPart, createPCWorthScenery, PC_PARTS } from './pcworth.js';
 
 export const RUNNER_2D_X = -2.6;
 export const BASE_SPEED_2D = 9.4;
@@ -82,15 +83,15 @@ function createSideSky() {
 }
 
 /**
- * Create a single 12m-wide 3D diorama ground tile (snowy running deck + faceted cliff cross-section)
+ * Create a single 12m-wide ground tile (paved sidewalk deck + navy foundation)
  */
 function createGroundTile(width = 12) {
   const tile = new THREE.Group();
 
-  // Top snowy alpine deck (exact top surface at y = 0.000)
+  // Paved sidewalk deck (exact top surface at y = 0.000)
   const deckGeom = new THREE.BoxGeometry(width, 0.42, 3.2, 8, 1, 2);
   const deckMat = new THREE.MeshStandardMaterial({
-    color: 0xeef7ff,
+    color: 0xc3ccd5,
     roughness: 0.88,
     flatShading: true
   });
@@ -103,7 +104,7 @@ function createGroundTile(width = 12) {
   const strip = new THREE.Mesh(
     new THREE.BoxGeometry(width, 0.04, 1.35),
     new THREE.MeshStandardMaterial({
-      color: 0xdbeeff,
+      color: 0xdfe5ea,
       roughness: 0.92,
       flatShading: true
     })
@@ -112,11 +113,11 @@ function createGroundTile(width = 12) {
   strip.receiveShadow = true;
   tile.add(strip);
 
-  // Subtle glowing ice-blue edge trim along the front lip
+  // PC Worth red edge trim along the front lip
   const frontLip = new THREE.Mesh(
     new THREE.BoxGeometry(width, 0.14, 0.24),
     new THREE.MeshStandardMaterial({
-      color: 0xbae6fd,
+      color: 0xd01519,
       roughness: 0.65,
       flatShading: true
     })
@@ -125,33 +126,33 @@ function createGroundTile(width = 12) {
   frontLip.receiveShadow = true;
   tile.add(frontLip);
 
-  // Deep faceted rocky mountain cliff face visible underneath the 2D track
-  const cliffGeom = new THREE.BoxGeometry(width, 4.4, 3.05, 6, 3, 1);
-  const pos = cliffGeom.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const vx = pos.getX(i);
-    const vy = pos.getY(i);
-    const vz = pos.getZ(i);
-    // Keep left/right seam edges clean so tiles join seamlessly!
-    if (Math.abs(Math.abs(vx) - width * 0.5) > 0.15 && vz > 0.5) {
-      const ripple = Math.sin(vx * 1.4 + vy * 2.1) * 0.18;
-      pos.setZ(i, vz + ripple);
-    }
-  }
-  cliffGeom.computeVertexNormals();
-
-  const cliffMat = new THREE.MeshStandardMaterial({
-    color: 0x4b637c,
-    roughness: 0.94,
-    flatShading: true
-  });
+  // Navy foundation visible underneath the 2D track, with circuit-trace inlays
+  const cliffGeom = new THREE.BoxGeometry(width, 4.4, 3.05);
+  const cliffMat = new THREE.MeshStandardMaterial({ color: 0x0d3049, roughness: 0.9 });
   const cliff = new THREE.Mesh(cliffGeom, cliffMat);
   cliff.position.set(0, -2.55, 0);
   cliff.receiveShadow = true;
   tile.add(cliff);
 
-  // Warm wooden trail fence posts along the back edge of the track (z = -1.35)
-  const postMat = new THREE.MeshStandardMaterial({ color: 0x7c4f2b, roughness: 0.9, flatShading: true });
+  const traceMat = new THREE.MeshStandardMaterial({
+    color: 0x2f7ea8,
+    emissive: 0x1b5f85,
+    emissiveIntensity: 0.5
+  });
+  for (let i = 0; i < 4; i++) {
+    const x = -width * 0.5 + 1.5 + i * 3;
+    const y = -0.85 - (i % 2) * 0.4;
+    const run = new THREE.Mesh(new THREE.BoxGeometry(2, 0.05, 0.04), traceMat);
+    run.position.set(x, y, 1.54);
+    const drop = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.04), traceMat);
+    drop.position.set(x + 1, y - 0.25, 1.54);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.04), traceMat);
+    pad.position.set(x + 1, y - 0.55, 1.54);
+    tile.add(run, drop, pad);
+  }
+
+  // Steel railing posts along the back edge of the track (z = -1.35)
+  const postMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6, flatShading: true });
   for (let px = -width * 0.5 + 1.5; px < width * 0.5; px += 4) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.62, 5), postMat);
     post.position.set(px, 0.31, -1.35);
@@ -163,32 +164,6 @@ function createGroundTile(width = 12) {
   tile.add(rail);
 
   return tile;
-}
-
-/**
- * Low-poly alpine mountain peak for far/mid parallax layers
- */
-function createMountainPeak(radius, height, colorHex, snowRatio = 0.34) {
-  const group = new THREE.Group();
-  const baseGeom = new THREE.ConeGeometry(radius, height, 6);
-  const baseMat = new THREE.MeshStandardMaterial({
-    color: colorHex,
-    roughness: 0.95,
-    flatShading: true
-  });
-  const peak = new THREE.Mesh(baseGeom, baseMat);
-  peak.position.y = height * 0.5 - 1.4;
-  group.add(peak);
-
-  const capH = height * snowRatio;
-  const capR = radius * snowRatio * 1.02;
-  const cap = new THREE.Mesh(
-    new THREE.ConeGeometry(capR, capH, 6),
-    new THREE.MeshStandardMaterial({ color: 0xf4fbff, roughness: 0.85, flatShading: true })
-  );
-  cap.position.y = height - capH * 0.5 - 1.38;
-  group.add(cap);
-  return group;
 }
 
 /**
@@ -355,38 +330,6 @@ function createSideCoin() {
   return group;
 }
 
-function createSideStarGem() {
-  const group = new THREE.Group();
-  const gemMat = new THREE.MeshStandardMaterial({
-    color: 0x2dd4bf,
-    emissive: 0x0d9488,
-    emissiveIntensity: 0.58,
-    metalness: 0.35,
-    roughness: 0.15,
-    flatShading: true
-  });
-  const ringMat = new THREE.MeshStandardMaterial({
-    color: 0xfef08a,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.55,
-    roughness: 0.25
-  });
-
-  const spinner = new THREE.Group();
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), gemMat);
-  gem.scale.set(0.95, 1.32, 0.95);
-  gem.castShadow = true;
-  spinner.add(gem);
-
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 6, 16), ringMat);
-  halo.rotation.x = Math.PI / 3;
-  spinner.add(halo);
-
-  group.add(spinner);
-  group.userData.spinner = spinner;
-  return group;
-}
-
 /**
  * Full 2.5D Side-View Endless Runner Engine (2D side-scrolling gameplay with full 3D Three.js theme)
  */
@@ -434,40 +377,9 @@ export function createMode2D(asset) {
   }
 
   // 2. Multi-Layer 3D Parallax Scenery
-  const parallaxLayers = [];
+  const parallaxLayers = createPCWorthScenery(scene);
 
-  // Layer A: Near background pines & rocks (z = -3.2..-5.8, speed = 0.72x)
-  const nearItems = [];
-  for (let i = 0; i < 16; i++) {
-    const tree = createPineTree(1.0 + (i % 4) * 0.24, i);
-    tree.position.set(-18 + i * 3.1 + (Math.random() - 0.5) * 0.8, -0.05, -2.7 - (i % 3) * 1.1);
-    tree.rotation.y = Math.random() * Math.PI * 2;
-    scene.add(tree);
-    nearItems.push(tree);
-  }
-  parallaxLayers.push({ items: nearItems, factor: 0.72, minX: -20, span: 50 });
-
-  // Layer B: Mid alpine foothills (z = -12..-18, speed = 0.34x)
-  const midItems = [];
-  for (let i = 0; i < 10; i++) {
-    const hill = createMountainPeak(4.8 + (i % 3) * 1.4, 5.2 + (i % 4) * 1.3, 0x7ba7c9, 0.36);
-    hill.position.set(-24 + i * 6.8, -0.4, -12 - (i % 2) * 3.2);
-    scene.add(hill);
-    midItems.push(hill);
-  }
-  parallaxLayers.push({ items: midItems, factor: 0.34, minX: -28, span: 68 });
-
-  // Layer C: Far snow-capped mountain range (z = -28..-38, speed = 0.12x)
-  const farItems = [];
-  for (let i = 0; i < 8; i++) {
-    const mtn = createMountainPeak(9.5 + (i % 3) * 2.5, 13.5 + (i % 3) * 3.2, 0x8db3d4, 0.42);
-    mtn.position.set(-34 + i * 11.5, -1.5, -28 - (i % 2) * 5);
-    scene.add(mtn);
-    farItems.push(mtn);
-  }
-  parallaxLayers.push({ items: farItems, factor: 0.12, minX: -40, span: 92 });
-
-  // Layer D: Drifting 3D clouds (z = -15..-24, speed = 0.16x)
+  // Drifting 3D clouds (z = -15..-24, speed = 0.16x)
   const cloudItems = [];
   const cloudMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
@@ -489,16 +401,6 @@ export function createMode2D(asset) {
     cloudItems.push(cloud);
   }
   parallaxLayers.push({ items: cloudItems, factor: 0.18, minX: -28, span: 60 });
-
-  // Layer E: Low foreground pine-tip silhouettes rushing past bottom edge (z = +3.3, speed = 1.32x)
-  const fgItems = [];
-  for (let i = 0; i < 6; i++) {
-    const fgTree = createPineTree(0.85, i + 1);
-    fgTree.position.set(-14 + i * 8.5, -2.05, 3.35);
-    scene.add(fgTree);
-    fgItems.push(fgTree);
-  }
-  parallaxLayers.push({ items: fgItems, factor: 1.32, minX: -18, span: 51 });
 
   // 3. Ambient windblown alpine snow
   const snowCount = 110;
@@ -667,7 +569,11 @@ export function createMode2D(asset) {
   initPool('beam', 8, () => createSideOverheadBeam(), { minY: 0.92, maxY: 1.92, halfW: 0.34 });
   initPool('platform', 8, () => createPlatformMesh(4.4), { length: 4.4, halfW: 2.2, topY: 1.65 });
   initPool('coin', 56, () => createSideCoin(), { value: 10, isBonus: false, radius: 0.52 });
-  initPool('gem', 12, () => createSideStarGem(), { value: 50, isBonus: true, radius: 0.62 });
+  initPool('gem', 12, (i) => createPCPart(PC_PARTS[i % PC_PARTS.length]), { value: 50, isBonus: true, radius: 0.62 });
+  pools.gem.forEach((item, i) => {
+    item.part = PC_PARTS[i % PC_PARTS.length];
+  });
+  let nextPart = 0;
 
   function spawnObstacle(type, x) {
     const pool = pools[type];
@@ -696,7 +602,13 @@ export function createMode2D(asset) {
   function spawnCollectible(type, x, y) {
     const pool = pools[type];
     if (!pool || pool.length === 0) return null;
-    const item = pool.pop();
+    let index = pool.length - 1;
+    if (type === 'gem') {
+      // Cycle through the PC parts so every run shows all of them
+      const wanted = PC_PARTS[nextPart++ % PC_PARTS.length];
+      index = Math.max(0, pool.findIndex((p) => p.part === wanted));
+    }
+    const [item] = pool.splice(index, 1);
     item.baseY = y;
     item.phase = x * 0.6;
     item.collected = false;
@@ -1087,13 +999,18 @@ export function createMode2D(asset) {
       const rMaxY = runnerY + (isRolling ? 0.66 : 1.32);
       const rHalfW = 0.32;
 
-      // Update & collect coins / star gems
+      // Update & collect coins / PC parts
       for (let i = activeCollectibles.length - 1; i >= 0; i--) {
         const c = activeCollectibles[i];
         c.mesh.position.x -= dx;
         const spinner = c.mesh.userData.spinner;
         if (spinner) {
-          spinner.rotation.y += (c.isBonus ? 3.4 : 2.7) * dt;
+          if (c.isBonus) {
+            // PC parts sway rather than spin so they stay recognisable
+            spinner.rotation.y = Math.sin(elapsed * 2.6 + c.phase) * 0.6;
+          } else {
+            spinner.rotation.y += 2.7 * dt;
+          }
           spinner.position.y = Math.sin(elapsed * 4.8 + c.phase) * 0.09;
         }
 
